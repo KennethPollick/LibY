@@ -226,6 +226,23 @@
 		
 		arbitrary-assembly-execution (anything that has a parameter of type assembly-excerpt that it passes to another algorithm with this property like assembly>execute)
 		lowlike-implementation (anything that calls an algorithm of the above property)
+	- further revision of algorithm properties will probably be necessary as I realized the alias analysis required when a procedure doesn't have relaxed-aliasing need account for both clear and opaque implementations of algorithms that aren't just local in a satisfactory way since even though arguments may not alias each other they could alias something wherever the algorithm declares it can search
+		- means an algorithm that can access any scope but doesn't have relaxed-aliasing can't have any parameter that could reference something mutable
+		- clear implementations could allow the analyzer to check arguments against variables used that aren't parameters and can cause mutation somewhere, but this cannot be done on opaque ones without leaking information of what variables are used or their types
+		- either
+			- the analyzer doesn't check implementations
+				- bars use of anything at all mutable in the scope the algorithm declares
+				- is uniform
+				- rejects programs that absolutely have no aliasing
+			- the analyzer checks clear implementations but not opaque ones
+				- only opaque algorithms bar use
+				- working differently for clear and opaque seems odd although of course easy to see why it does
+				- potentially resource intense (probably quadratic time and linear space)
+			- remove non-locality (except for things that are completely constant)
+				- would need to only be local as being able to use aliases in the algorithm's module would still allow it to affect variables outside the module
+					- unless I do further analysis since I already need aliases to distinguish between whether they alias in or out of module if I have module and global/anything
+				- would limit the ability to use algorithms modified to include a cache or other such mutable structures as defaults
+				- would remove captures that don't relax aliasing, depending on where and how they're created
 - disallow an immutable parameter and a parameter of reference to a mutable type to reference the same variable
 	- breaks the contract that the parameter is immutable
 	- of course still references to separate types are assumed to not alias
