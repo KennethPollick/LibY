@@ -92,6 +92,24 @@
 	- the interpunct syntax should only have close grammatical effect
 		- matches both syntax and semantics of partial application in Mathematics
 		- the bigger the expression being made into a closure, the more likely it should be a procedure itself
+	- another alternative is to allow operator theoretic notation, which, after thinking about how it could relate to these semantics, would ostensibly allow a form of the wider semantics if I extend operators to procedures in it
+		- examples:
+			laplacian = nabla . nabla	(technically, nabla is a vector of operators, but it's probably the first example you learn since Leibniz's d/dx is taught as pure notation)
+			d/dx = log(1 + delta)
+			U* H|, where the vertical line stands for the hermitian
+		- essentially, instead of the normal way of thinking about this notation, a way to define the semantics of this syntax is that a unary operator (procedure) in the expression converts it into a unary operator (procedure) where the argument (parameter) of the whole is applied to the operator (procedure) within, specifically that this is just a tacit form of a procedure
+			- for example, for an operator N the expression (1 + N) would be an operator that could be applied to anything N can be (if M = (1 + N), M(x) = (1 + N)(x) = 1 + N(x), of course assuming N(x) can be added to 1)
+			- by reifying it in Y, the type of the whole expression, containing a value of type procedure where it doesn't type match, would be converted to a procedure type
+				- for example, now in Y
+					(algorithm) factorialoid = (11 - factorial)
+			- note, an expression containing a unary procedure in this way could only contain, in this way, unary procedures, and the same for binary and so on, since these tacitly take the parameter(s) of the whole expression
+				- more examples
+					square + sqrt
+					multiply - sum
+					write-numbers-to-ui(negate, id, gcd(42, -))
+					divide ^ subtract
+		- if I allow things like nabla, that would mean extending the type system even further than just typing normal expressions differently by allowing types like (algorithm vector) to act as an algorithm (assuming the output type of the algorithms match the input type of vector for its Type Composition)
+		- because this is such a great change to the semantics of expressions, even ignoring the change to types that compose algorithms, this may need a hyper-expression to use, so as to not make expressions with higher order or highly polymorphic procedures or types completely ambiguous, and it isn't necessary for the first version of the compiler, so if I add this, it will be once most features are completely implemented in the compiler
 - sink procedures (() << V) can be converted to another form which forces no use afterwards
 	- remember what form it is
 	- potentially was (() << (V << (), () << V))
