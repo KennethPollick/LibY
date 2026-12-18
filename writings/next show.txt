@@ -711,4 +711,25 @@ constant
 	- maybe version
 	- do I add a license as well?
 	- perhaps I leave the metadata for an extra member variable that the user can choose the type of, so it doesn't just always carry extra data that's unneeded or lack data that's useful in certain cases
+- note, abstract hyper-expression expressions need to be opaque to optimizations to guarantee they execute as is at runtime
+	- I could have it show as a variable, but since it doesn't actually have a scope or if I give it local scope it would break assumptions unless I made it a dummy variable in the scope, but then there wouldn't be an expression in the procedure initializing it unless it's a dummy parameter; however at this point, these ways to have it work seem extremely more convoluted than having an expression in the semantics that is expressly opaque
+		- either named opaque, value, or just abstract if I don't need any translation between what the compiler sees and what users' optimizations see
+			- actually might not be called abstract since procedures to arbitrarily convert procedures, like changing erring to returning errors, need to see the semantics as is
+- instead of optimization procedures that are separate from what they optimize, trying to fit ever complex propositions into Y properties, or putting part of an optimization into a procedure that then calls an "internal" one defined by its subtypes (like monoid and its identity), attach the optimization to the type by making it a member
+	- since most of these are properties of things external (like double use, operations on identities, and equality relations) to the type, algorithm, or variable that can be quite hard to force into the type system or just obscure the rest of it
+		- perhaps have this member be inherited from a type, so the compiler can use it automatically on procedures or expressions that contain a value of the type that defines the optimization
+		- maybe this is where operator precedence could be defined while still allowing varying glyphs to be used
+		- multiple types for different optimizations would probably be needed
+		- could probably have some of these optimization types inherit another one of them to define that the expressions that these optimizations produce get smaller or have fewer variables or whatnot, but actually wouldn't force the user to do that nor is it necessary in general
+		- could sneak an optimization into something by making a subtype that inherits one of these optimization types
+			- can't be automatically used though
+				- if that parameter is reified, through another optimization perhaps, to be that type, it can be
+		- probably need a way to configure this
+			- probably another compilation option on modules
+		- might be able to be declarative
+			- maybe a special mapping
+	- because this stands for arbitrary propositions that you are declaring to the user and the compiler, these are clear implementations
+- should procedures have middle layers between clear and opaque?
+	- as in should clear mean it only calls clear procedures
+	- could use the same distinction as types: oqaque, translucent, and transparent
 
